@@ -1,0 +1,49 @@
+name: Save Menna's messages
+
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency: messages
+
+jobs:
+  save:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Save new messages from the birthday page
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          touch .seen-ids
+          [ -f messages.md ] || printf '# Messages from Menna\n\n' > messages.md
+          curl -s "https://ntfy.sh/yossi-menna-6e59d99c6b/json?poll=1&since=all" > new.json || true
+          while IFS= read -r line; do
+            [ -z "$line" ] && continue
+            ev=$(printf '%s' "$line" | jq -r '.event // empty')
+            [ "$ev" = "message" ] || continue
+            id=$(printf '%s' "$line" | jq -r '.id')
+            grep -qx "$id" .seen-ids && continue
+            echo "$id" >> .seen-ids
+            title=$(printf '%s' "$line" | jq -r '.title // "Menna"')
+            msg=$(printf '%s' "$line" | jq -r '.message // ""')
+            when=$(TZ=Africa/Cairo date -d "@$(printf '%s' "$line" | jq -r '.time')" '+%Y-%m-%d %H:%M')
+            case "$title" in Test*) continue ;; esac
+            printf '### %s (%s)\n\n%s\n\n---\n\n' "$title" "$when" "$msg" >> messages.md
+            printf -v body '%s\n\n_%s, Cairo time_' "$msg" "$when"
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "💌 $title" --body "$body" || true
+          done < new.json
+          rm -f new.json
+          if [ -n "$(git status --porcelain -- messages.md .seen-ids)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+            git add messages.md .seen-ids
+            git commit -m "New message from Menna"
+            git push
+          fi
