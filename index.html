@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday, Menna</title>
+<meta name="claude:search" content="An animated birthday surprise page in English and German for someone named Menna. The viewer taps a gift to start a short film of animated messages, a typed chat bubble, an apology, two polaroid photo walls, balloons, a party hat and heart confetti, ending with a love letter and a playful yes/no question, with optional background music. Deep plum night with rose pink and gold. Based on the open-source faahim/happy-birthday GSAP template.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Dancing+Script:wght@600;700&family=Nunito:wght@300;400;700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+/* VOICE: tender, playful, a little shy; English with German lines she will understand
+   IDEA: a slow animated birthday card that plays like a short film (faahim/happy-birthday timeline)
+   PICTURE: her own photos as polaroids and a gold-ringed portrait; balloons, hat, hearts
+   COLOUR and TYPE: plum night #22091a, rose #ff5d8f, gold #f5c26b; Dancing Script + Nunito
+   LAYOUT: one centred stage, each scene replaces the last; tap-to-start cover */
+:root{--bg:#22091a;--bg2:#3a0f2b;--ink:#fdeef3;--soft:#e9b9cb;--rose:#ff5d8f;--gold:#f5c26b}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(120% 90% at 50% 0%,var(--bg2),var(--bg) 70%);color:var(--ink);font:17px/1.6 "Nunito",system-ui,sans-serif;overflow:hidden}
+.script{font-family:"Dancing Script",cursive;font-weight:700}
+.de{font-style:italic;color:var(--gold)}
+.ar{font-family:"Aref Ruqaa",serif;direction:rtl;unicode-bidi:isolate}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.stars{position:fixed;inset:0;pointer-events:none}
+.stars i{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;opacity:.5;animation:tw 3s ease-in-out infinite}
+@keyframes tw{50%{opacity:.1}}
+.cover{position:fixed;inset:0;display:grid;place-items:center;text-align:center;z-index:20;padding:24px;transition:opacity .6s}
+.cover.gone{opacity:0;pointer-events:none}
+.gift{width:min(56vw,220px);cursor:pointer;animation:bob 2.4s ease-in-out infinite;filter:drop-shadow(0 18px 30px rgba(0,0,0,.45))}
+@keyframes bob{50%{transform:translateY(-12px) rotate(3deg)}}
+.cover h1{font-size:clamp(38px,9vw,56px);line-height:1.1;margin:18px 0 6px;color:var(--gold)}
+.cover p{margin:0;color:var(--soft)}
+.go{margin-top:22px;font:700 18px "Nunito";color:var(--bg);background:var(--rose);border:0;border-radius:999px;padding:12px 30px;min-height:48px;cursor:pointer;box-shadow:0 8px 24px rgba(255,93,143,.4)}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.music{position:fixed;top:14px;right:14px;z-index:30;width:46px;height:46px;border-radius:50%;border:1px solid rgba(233,185,203,.4);background:rgba(34,9,26,.6);color:var(--ink);font-size:20px;cursor:pointer;display:none}
+.music.on{animation:spin 4s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+<style>
+.bgname{position:fixed;left:50%;top:52%;transform:translate(-50%,-50%) rotate(-10deg);font:700 clamp(150px,42vw,420px)/1 "Aref Ruqaa",serif;color:#ff5d8f;opacity:.06;pointer-events:none;white-space:nowrap;direction:rtl;user-select:none}
+.from{margin-top:16px!important;font:700 clamp(22px,5.5vw,28px) "Aref Ruqaa",serif!important;color:var(--rose)!important}
+</style>
+<div class="bgname" aria-hidden="true">يوسي</div>
+<div class="stars" id="stars"></div>
+<audio id="song" src="song.mp3" loop preload="auto"></audio>
+<button class="music" id="music" aria-label="Music on or off">♫</button>
+<div class="cover" id="cover">
+  <div>
+    <svg class="gift" id="giftBtn" viewBox="0 0 200 200" role="button" aria-label="Open your gift">
+      <rect x="30" y="86" width="140" height="100" rx="10" fill="#ff5d8f"/>
+      <rect x="30" y="86" width="140" height="22" fill="#000" opacity=".12"/>
+      <rect x="22" y="64" width="156" height="34" rx="8" fill="#ff7aa3"/>
+      <rect x="88" y="64" width="24" height="122" fill="#f5c26b"/>
+      <path d="M100 64c-14-30-50-34-50-12 0 16 30 14 50 12zM100 64c14-30 50-34 50-12 0 16-30 14-50 12z" fill="none" stroke="#f5c26b" stroke-width="10" stroke-linejoin="round"/>
+    </svg>
+    <h1 class="script">Menna… something is waiting for you</h1>
+    <p>Turn the sound on, then open it.</p>
+    <button class="go" id="goBtn">Open your gift 🎁</button>
+    <p class="from">من يوسي 💌</p>
+  </div>
+</div>
+
+<style>
+.container{position:relative;height:100vh;height:100dvh;width:min(92vw,900px);margin:0 auto;text-align:center;visibility:hidden}
+.container>div{position:absolute;inset-inline:0;top:22vh}
+.one h1{font-size:clamp(52px,13vw,88px);line-height:1.05;margin:0}
+.one h1 .nm{color:var(--rose)}
+.two{font-size:clamp(18px,4.4vw,23px);color:var(--soft);font-weight:300;margin-top:10px}
+.three p{font-size:clamp(28px,7vw,46px);line-height:1.25;margin:0;font-weight:900}
+.three small{display:block;font-size:.48em;color:var(--soft);font-weight:300;margin-top:12px;line-height:1.5}
+.four .text-box{width:min(560px,100%);margin:0 auto;background:#fff;color:#2b1020;border-radius:18px 18px 18px 4px;padding:16px 18px 54px;position:relative;box-shadow:0 20px 40px rgba(0,0,0,.35)}
+.text-box p{margin:0;text-align:start;font-size:18px}
+.hbd-chatbox span{visibility:hidden}
+.fake-btn{position:absolute;right:12px;bottom:10px;color:#fff;background:#b8a5ae;padding:6px 16px;border-radius:999px;font-size:15px}
+.five p{font-size:clamp(24px,6vw,36px);position:absolute;inset-inline:0;margin:0;line-height:1.35}
+.idea-3 strong{padding:2px 12px;border-radius:8px;display:inline-block}
+.five .idea-5{font-size:clamp(34px,8.5vw,58px);font-weight:900}
+.idea-5 span,.idea-6 span,.wish-hbd i{display:inline-block}
+.wish-hbd i{font-style:normal}.wish-hbd .wd{white-space:nowrap;font-weight:inherit}
+.idea-7{font-size:clamp(90px,26vw,190px)!important;line-height:1.1;color:var(--gold);font-weight:700}
+.idea-6 span{font-size:clamp(64px,17vw,150px);line-height:1;color:var(--rose);font-family:"Dancing Script",cursive;font-weight:700;margin:0 .1em}
+</style>
+<div class="container" id="stage">
+  <div class="one">
+    <h1 class="script"><span>Hey</span> <span class="nm">Menna</span></h1>
+    <p class="two"><span class="de">Alles Gute zum Geburtstag,</span> meine Liebe.</p>
+    <p class="two ar" style="font-size:clamp(24px,6vw,32px);color:var(--ink);margin-top:4px">كل سنة وانتي طيبة يا قطقوطتي 🐱</p>
+  </div>
+  <div class="three">
+    <p>Yesterday was your birthday 🎂<small>I know, I'm one day late…<br>but the best things always take a little longer.</small></p>
+  </div>
+  <div class="four">
+    <div class="text-box">
+      <p class="hbd-chatbox" dir="auto">كل سنة وانتي طيبة يا حبيبتي، يا أحلى حاجة حصلتلي ❤️</p>
+      <p class="fake-btn">Send</p>
+    </div>
+  </div>
+  <div class="five">
+    <p class="idea-1">That's what I was going to send.</p>
+    <p class="idea-2">But then I stopped.</p>
+    <p class="idea-3"><span>I wanted to make you something</span> <strong>special</strong></p>
+    <p class="idea-4">Because you…</p>
+    <p class="idea-5"><span>are not just anyone</span> <span class="smiley">♥</span></p>
+    <p class="idea-6"><span>Ich</span><span>liebe</span><span>dich</span></p>
+    <p class="idea-7 ar">بحبك</p>
+  </div>
+
+<style>
+.sorry{top:15vh!important}
+.sorry h2{font-size:clamp(40px,10vw,64px);line-height:1.1;margin:0 0 4px;color:var(--rose)}
+.sorry .t{font-size:clamp(14px,3.4vw,16px);color:var(--soft);margin:0 0 22px}
+.sorry p.s{font-size:clamp(19px,4.6vw,25px);line-height:1.55;margin:0 auto 12px;max-width:600px;font-weight:300}
+.sorry p.s b{font-weight:700;color:var(--gold)}
+</style>
+  <div class="sorry">
+    <h2 class="script">Sei mir nicht böse</h2>
+    <p class="t">don't be mad at me</p>
+    <p class="s">If I ever said the wrong thing, went quiet when you needed me, or made you feel less than everything…</p>
+    <p class="s"><b>I'm sorry.</b> <span class="de">Es tut mir leid.</span></p>
+    <p class="s">Not because I have to say it, but because your heart is the one place I never want to hurt.</p>
+    <p class="s ar" style="font-size:clamp(26px,6.5vw,34px);color:var(--ink)">وآسف لو كنت ضايقتك في يوم 🤍</p>
+    <p class="s">Forgive me? I'll keep trying to be better, for you.</p>
+  </div>
+
+<style>
+.masri{top:12vh!important}
+.masri .ln{margin:0 0 18px}
+.masri .ln b{display:block;font:700 clamp(32px,8.5vw,52px)/1.25 "Aref Ruqaa",serif;color:var(--ink);direction:rtl}
+.masri .ln:nth-child(odd) b{color:var(--rose)}
+.masri .ln span{display:block;font-size:clamp(14px,3.4vw,16px);color:var(--soft);font-style:italic}
+</style>
+  <div class="masri">
+    <p class="ln"><b>مقدرش أستغنى عنك</b><span>I can't live without you</span></p>
+    <p class="ln"><b>انتي خلاص بقيتي حتة مني</b><span>you've become a part of me</span></p>
+    <p class="ln"><b>عايزك… ومش عايز غيرك</b><span>I want you, and only you</span></p>
+    <p class="ln"><b>أجمل واحدة في الدنيا في عينيا</b><span>the most beautiful girl in the world, in my eyes</span></p>
+  </div>
+
+<style>
+.mem{top:8vh!important}
+.mem h2{font-size:clamp(34px,8vw,50px);margin:0;color:var(--gold);line-height:1.1}
+.mem .sub{margin:2px 0 16px;color:var(--soft)}
+.wall{display:grid;place-items:center;height:min(76vh,640px);max-width:780px;margin:0 auto}
+.pol{grid-area:1/1;margin:0;width:min(80vw,360px,46vh);background:#fff;padding:12px 12px 0;border-radius:4px;box-shadow:0 22px 44px rgba(0,0,0,.5);color:#3a1028;position:relative}
+.pol:nth-child(odd){transform:rotate(-3deg)}.pol:nth-child(even){transform:rotate(3deg)}
+.pol .ph{aspect-ratio:1/1.1;overflow:hidden;border-radius:2px;background:#f6e6ec}
+.pol .ph img{width:100%;height:100%;object-fit:cover;display:block}
+.pol figcaption{font:700 clamp(20px,5vw,25px)/1.25 "Dancing Script",cursive;padding:10px 4px 14px;text-align:center}
+.pol .arc{display:block;font:700 clamp(21px,5.2vw,26px)/1.35 "Aref Ruqaa",serif;color:#c2185b;direction:rtl;margin-top:4px}
+.pol .tape{position:absolute;top:-12px;left:50%;width:80px;height:24px;margin-left:-40px;background:rgba(245,194,107,.75);transform:rotate(-4deg)}
+.mem2 .ph{aspect-ratio:1/1.2}
+</style>
+  <div class="mem m1">
+    <h2 class="script">Little moments, big feelings</h2>
+    <p class="sub"><span class="de">Kleine Momente, die ich nie vergesse.</span></p>
+    <div class="wall">
+      <figure class="pol p1"><span class="tape"></span><div class="ph" style="aspect-ratio:900/775"><img src="roses.jpg" alt="The same roses in her hand and in his"></div><figcaption>Your side, my side… same roses 🌹<span class="arc">من إيدي لإيدك… نفس الورد ونفس الحب</span></figcaption></figure>
+      <figure class="pol p2"><span class="tape"></span><div class="ph"><img src="lights.jpg" alt="Menna under the lights" style="object-position:70% 50%"></div><figcaption>Under all those lights, you were still the brightest ✨<span class="arc">وسط كل الأنوار دي… عينيا كانت عليكي انتي بس</span></figcaption></figure>
+      <figure class="pol p3"><span class="tape"></span><div class="ph"><img src="shy.jpg" alt="Menna hiding her smile" style="object-position:50% 20%"></div><figcaption>Hiding that smile? Too late, I saw it.<span class="arc">بتداري ضحكتك؟ ما أنا شفتها خلاص 🙈</span></figcaption></figure>
+    </div>
+  </div>
+  <div class="mem mem2">
+    <h2 class="script">And honestly… look at you</h2>
+    <p class="sub"><span class="de">Wie kann man nur so schön sein?</span></p>
+    <div class="wall">
+      <figure class="pol q1"><span class="tape"></span><div class="ph"><img src="stripes.jpg" alt="Menna in a striped outfit" style="object-position:50% 25%"></div><figcaption>Stunning, and you know it.<span class="arc">قمر… وانتي عارفة كده 🌙</span></figcaption></figure>
+      <figure class="pol q2"><span class="tape"></span><div class="ph"><img src="coat.jpg" alt="Menna in a brown coat" style="object-position:30% 30%"></div><figcaption><span>Schön wie immer.</span> Every single time.<span class="arc">حلوة في كل صورة… وفي كل يوم</span></figcaption></figure>
+    </div>
+  </div>
+
+<style>
+.six{top:11vh!important;z-index:1}
+.dp-wrap{position:relative;display:inline-block}
+.dp{width:min(60vw,270px);aspect-ratio:1;border-radius:50%;overflow:hidden;border:6px solid var(--gold);box-shadow:0 0 0 10px rgba(255,93,143,.25),0 24px 50px rgba(0,0,0,.5);background:#f6e6ec}
+.dp img{width:100%;height:100%;object-fit:cover;object-position:60% 22%;display:block}
+.hat{position:absolute;width:clamp(56px,16vw,90px);top:-14%;left:6%;transform:rotate(-18deg)}
+.wish-hbd{font-size:clamp(40px,10vw,66px);margin:16px 0 0;line-height:1.15}
+.wish h5{font-weight:300;font-size:clamp(18px,4.4vw,24px);margin:6px 0 0;color:var(--soft)}
+.seven,.eight{position:fixed!important;inset:0!important;width:100vw;height:100vh;pointer-events:none}
+.baloons img{position:absolute;width:clamp(70px,14vw,130px);bottom:0}
+.eight svg{width:26px;position:absolute;visibility:hidden;z-index:-1}
+</style>
+  <div class="six">
+    <div class="dp-wrap"><div class="dp"><img src="bday.jpg" alt="Menna on her birthday"></div><img src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiIHN0YW5kYWxvbmU9Im5vIj8+CjwhLS0gQ3JlYXRlZCB3aXRoIElua3NjYXBlIChodHRwOi8vd3d3Lmlua3NjYXBlLm9yZy8pIC0tPgoKPHN2ZwogICB4bWxuczpkYz0iaHR0cDovL3B1cmwub3JnL2RjL2VsZW1lbnRzLzEuMS8iCiAgIHhtbG5zOmNjPSJodHRwOi8vY3JlYXRpdmVjb21tb25zLm9yZy9ucyMiCiAgIHhtbG5zOnJkZj0iaHR0cDovL3d3dy53My5vcmcvMTk5OS8wMi8yMi1yZGYtc3ludGF4LW5zIyIKICAgeG1sbnM6c3ZnPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIKICAgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIgogICB4bWxuczpzb2RpcG9kaT0iaHR0cDovL3NvZGlwb2RpLnNvdXJjZWZvcmdlLm5ldC9EVEQvc29kaXBvZGktMC5kdGQiCiAgIHhtbG5zOmlua3NjYXBlPSJodHRwOi8vd3d3Lmlua3NjYXBlLm9yZy9uYW1lc3BhY2VzL2lua3NjYXBlIgogICB2aWV3Qm94PSIwIDAgNTgyIDkzMCIKICAgaWQ9InN2ZzIiCiAgIHZlcnNpb249IjEuMSIKICAgaW5rc2NhcGU6dmVyc2lvbj0iMC40OC40IHI5OTM5IgogICBzb2RpcG9kaTpkb2NuYW1lPSJOZXcgZG9jdW1lbnQgMSI+CiAgPGRlZnMKICAgICBpZD0iZGVmczQiIC8+CiAgPHNvZGlwb2RpOm5hbWVkdmlldwogICAgIGlkPSJiYXNlIgogICAgIHBhZ2Vjb2xvcj0iI2ZmZmZmZiIKICAgICBib3JkZXJjb2xvcj0iIzY2NjY2NiIKICAgICBib3JkZXJvcGFjaXR5PSIxLjAiCiAgICAgaW5rc2NhcGU6cGFnZW9wYWNpdHk9IjAuMCIKICAgICBpbmtzY2FwZTpwYWdlc2hhZG93PSIyIgogICAgIGlua3NjYXBlOnpvb209IjAuNDk0OTc0NzUiCiAgICAgaW5rc2NhcGU6Y3g9IjYuMzk2OTAzMSIKICAgICBpbmtzY2FwZTpjeT0iNDg0LjM1NjUyIgogICAgIGlua3NjYXBlOmRvY3VtZW50LXVuaXRzPSJweCIKICAgICBpbmtzY2FwZTpjdXJyZW50LWxheWVyPSJsYXllcjEiCiAgICAgc2hvd2dyaWQ9ImZhbHNlIgogICAgIGZpdC1tYXJnaW4tdG9wPSIwIgogICAgIGZpdC1tYXJnaW4tbGVmdD0iMCIKICAgICBmaXQtbWFyZ2luLXJpZ2h0PSIwIgogICAgIGZpdC1tYXJnaW4tYm90dG9tPSIwIgogICAgIGlua3NjYXBlOndpbmRvdy13aWR0aD0iMTE2NiIKICAgICBpbmtzY2FwZTp3aW5kb3ctaGVpZ2h0PSIxMTgxIgogICAgIGlua3NjYXBlOndpbmRvdy14PSIwIgogICAgIGlua3NjYXBlOndpbmRvdy15PSIwIgogICAgIGlua3NjYXBlOndpbmRvdy1tYXhpbWl6ZWQ9IjAiIC8+CiAgPG1ldGFkYXRhCiAgICAgaWQ9Im1ldGFkYXRhNyI+CiAgICA8cmRmOlJERj4KICAgICAgPGNjOldvcmsKICAgICAgICAgcmRmOmFib3V0PSIiPgogICAgICAgIDxkYzpmb3JtYXQ+aW1hZ2Uvc3ZnK3htbDwvZGM6Zm9ybWF0PgogICAgICAgIDxkYzp0eXBlCiAgICAgICAgICAgcmRmOnJlc291cmNlPSJodHRwOi8vcHVybC5vcmcvZGMvZGNtaXR5cGUvU3RpbGxJbWFnZSIgLz4KICAgICAgICA8ZGM6dGl0bGU+PC9kYzp0aXRsZT4KICAgICAgPC9jYzpXb3JrPgogICAgPC9yZGY6UkRGPgogIDwvbWV0YWRhdGE+CiAgPGcKICAgICBpbmtzY2FwZTpsYWJlbD0iTGF5ZXIgMSIKICAgICBpbmtzY2FwZTpncm91cG1vZGU9ImxheWVyIgogICAgIGlkPSJsYXllcjEiCiAgICAgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoLTYyLjg1NzE0MywtMzguMTY5MDIyKSI+CiAgICA8cGF0aAogICAgICAgc3R5bGU9ImZpbGw6I2ZmNmE5ZDtmaWxsLW9wYWNpdHk6MTtmaWxsLXJ1bGU6bm9uemVybztzdHJva2U6bm9uZSIKICAgICAgIGQ9Ik0gNjIuODU3MTQzLDg4Ni42NDc5IDM1MS40Mjg1NywxMDkuNTA1MDQgNjQ1LjcxNDI5LDg4My43OTA3NSBDIDQ1MS40Mjg1Nyw5ODQuMjM0NjggMjU3LjE0Mjg2LDEwMDYuNzE0MyA2Mi44NTcxNDMsODg2LjY0NzkgeiIKICAgICAgIGlkPSJwYXRoMjk4NSIKICAgICAgIGlua3NjYXBlOmNvbm5lY3Rvci1jdXJ2YXR1cmU9IjAiCiAgICAgICBzb2RpcG9kaTpub2RldHlwZXM9ImNjY2MiIC8+CiAgICA8cGF0aAogICAgICAgc29kaXBvZGk6dHlwZT0ic3RhciIKICAgICAgIHN0eWxlPSJmaWxsOiNmZmZjYzI7ZmlsbC1vcGFjaXR5OjE7ZmlsbC1ydWxlOm5vbnplcm87c3Ryb2tlOm5vbmUiCiAgICAgICBpZD0icGF0aDM3NTUiCiAgICAgICBzb2RpcG9kaTpzaWRlcz0iNSIKICAgICAgIHNvZGlwb2RpOmN4PSIzNDUuNzE0MjkiCiAgICAgICBzb2RpcG9kaTpjeT0iNTIzLjc5MDc3IgogICAgICAgc29kaXBvZGk6cjE9Ijg0Ljg1MjgxNCIKICAgICAgIHNvZGlwb2RpOnIyPSIzMy45NDExMjQiCiAgICAgICBzb2RpcG9kaTphcmcxPSIwLjc4NTM5ODE2IgogICAgICAgc29kaXBvZGk6YXJnMj0iMS40MTM3MTY3IgogICAgICAgaW5rc2NhcGU6ZmxhdHNpZGVkPSJmYWxzZSIKICAgICAgIGlua3NjYXBlOnJvdW5kZWQ9IjAuMDUiCiAgICAgICBpbmtzY2FwZTpyYW5kb21pemVkPSIwIgogICAgICAgZD0ibSA0MDUuNzE0MjksNTgzLjc5MDc3IGMgLTIuMTQ4MjcsMi4xNDgyNyAtNTEuNjg5NzIsLTI2Ljk1MjAxIC01NC42OTA0MywtMjYuNDc2NzUgLTMuMDAwNzIsMC40NzUyNyAtNDEuMTI0OTUsNDMuNDYwNDQgLTQzLjgzMTk0LDQyLjA4MTE2IC0yLjcwNjk4LC0xLjM3OTI3IDkuNjU5ODksLTU3LjQ4ODQ4IDguMjgwNjEsLTYwLjE5NTQ2IC0xLjM3OTI3LC0yLjcwNjk4IC01NC4wNDE2NCwtMjUuNjgyMTQgLTUzLjU2NjM3LC0yOC42ODI4NSAwLjQ3NTI3LC0zLjAwMDcyIDU3LjY1OTg2LC04LjU3NzgyIDU5LjgwODE0LC0xMC43MjYxIDIuMTQ4MjcsLTIuMTQ4MjcgNy43MjUzOCwtNTkuMzMyODcgMTAuNzI2MDksLTU5LjgwODEzIDMuMDAwNzEsLTAuNDc1MjcgMjUuOTc1ODcsNTIuMTg3MDkgMjguNjgyODUsNTMuNTY2MzcgMi43MDY5OCwxLjM3OTI3IDU4LjgxNjE5LC0xMC45ODc1OSA2MC4xOTU0NiwtOC4yODA2MSAxLjM3OTI4LDIuNzA2OTggLTQxLjYwNTg5LDQwLjgzMTIyIC00Mi4wODExNSw0My44MzE5MyAtMC40NzUyNywzLjAwMDcyIDI4LjYyNTAyLDUyLjU0MjE3IDI2LjQ3Njc0LDU0LjY5MDQ0IHoiCiAgICAgICBpbmtzY2FwZTp0cmFuc2Zvcm0tY2VudGVyLXg9IjMuODk3Mzg1NSIKICAgICAgIGlua3NjYXBlOnRyYW5zZm9ybS1jZW50ZXIteT0iLTMuODk3Mzg1NSIKICAgICAgIHRyYW5zZm9ybT0idHJhbnNsYXRlKDIwLjIwMzA1MSwtODAuODEyMjA0KSIgLz4KICAgIDxwYXRoCiAgICAgICB0cmFuc2Zvcm09Im1hdHJpeCgwLjU1NzUzMTg0LDAuMjAwODAyMTMsLTAuMjAwODAyMTMsMC41NTc1MzE4NCwxMjAuNjQzMDEsMzkwLjU4OTE3KSIKICAgICAgIGlua3NjYXBlOnRyYW5zZm9ybS1jZW50ZXIteT0iLTEuNzk0NzE3MyIKICAgICAgIGlua3NjYXBlOnRyYW5zZm9ybS1jZW50ZXIteD0iLTIuOTcwNjYxMSIKICAgICAgIGQ9Im0gNDA1LjcxNDI5LDU4My43OTA3NyBjIC0yLjE0ODI3LDIuMTQ4MjcgLTUxLjY4OTcyLC0yNi45NTIwMSAtNTQuNjkwNDMsLTI2LjQ3Njc1IC0zLjAwMDcyLDAuNDc1MjcgLTQxLjEyNDk1LDQzLjQ2MDQ0IC00My44MzE5NCw0Mi4wODExNiAtMi43MDY5OCwtMS4zNzkyNyA5LjY1OTg5LC01Ny40ODg0OCA4LjI4MDYxLC02MC4xOTU0NiAtMS4zNzkyNywtMi43MDY5OCAtNTQuMDQxNjQsLTI1LjY4MjE0IC01My41NjYzNywtMjguNjgyODUgMC40NzUyNywtMy4wMDA3MiA1Ny42NTk4NiwtOC41Nzc4MiA1OS44MDgxNCwtMTAuNzI2MSAyLjE0ODI3LC0yLjE0ODI3IDcuNzI1MzgsLTU5LjMzMjg3IDEwLjcyNjA5LC01OS44MDgxMyAzLjAwMDcxLC0wLjQ3NTI3IDI1Ljk3NTg3LDUyLjE4NzA5IDI4LjY4Mjg1LDUzLjU2NjM3IDIuNzA2OTgsMS4zNzkyNyA1OC44MTYxOSwtMTAuOTg3NTkgNjAuMTk1NDYsLTguMjgwNjEgMS4zNzkyOCwyLjcwNjk4IC00MS42MDU4OSw0MC44MzEyMiAtNDIuMDgxMTUsNDMuODMxOTMgLTAuNDc1MjcsMy4wMDA3MiAyOC42MjUwMiw1Mi41NDIxNyAyNi40NzY3NCw1NC42OTA0NCB6IgogICAgICAgaW5rc2NhcGU6cmFuZG9taXplZD0iMCIKICAgICAgIGlua3NjYXBlOnJvdW5kZWQ9IjAuMDUiCiAgICAgICBpbmtzY2FwZTpmbGF0c2lkZWQ9ImZhbHNlIgogICAgICAgc29kaXBvZGk6YXJnMj0iMS40MTM3MTY3IgogICAgICAgc29kaXBvZGk6YXJnMT0iMC43ODUzOTgxNiIKICAgICAgIHNvZGlwb2RpOnIyPSIzMy45NDExMjQiCiAgICAgICBzb2RpcG9kaTpyMT0iODQuODUyODE0IgogICAgICAgc29kaXBvZGk6Y3k9IjUyMy43OTA3NyIKICAgICAgIHNvZGlwb2RpOmN4PSIzNDUuNzE0MjkiCiAgICAgICBzb2RpcG9kaTpzaWRlcz0iNSIKICAgICAgIGlkPSJwYXRoMzc1NyIKICAgICAgIHN0eWxlPSJmaWxsOiNjMmYwZmY7ZmlsbC1vcGFjaXR5OjE7ZmlsbC1ydWxlOm5vbnplcm87c3Ryb2tlOm5vbmUiCiAgICAgICBzb2RpcG9kaTp0eXBlPSJzdGFyIiAvPgogICAgPHBhdGgKICAgICAgIHNvZGlwb2RpOnR5cGU9InN0YXIiCiAgICAgICBzdHlsZT0iZmlsbDojZmZmY2MyO2ZpbGwtb3BhY2l0eToxO2ZpbGwtcnVsZTpub256ZXJvO3N0cm9rZTpub25lIgogICAgICAgaWQ9InBhdGgzNzU5IgogICAgICAgc29kaXBvZGk6c2lkZXM9IjUiCiAgICAgICBzb2RpcG9kaTpjeD0iMzQ1LjcxNDI5IgogICAgICAgc29kaXBvZGk6Y3k9IjUyMy43OTA3NyIKICAgICAgIHNvZGlwb2RpOnIxPSI4NC44NTI4MTQiCiAgICAgICBzb2RpcG9kaTpyMj0iMzMuOTQxMTI0IgogICAgICAgc29kaXBvZGk6YXJnMT0iMC43ODUzOTgxNiIKICAgICAgIHNvZGlwb2RpOmFyZzI9IjEuNDEzNzE2NyIKICAgICAgIGlua3NjYXBlOmZsYXRzaWRlZD0iZmFsc2UiCiAgICAgICBpbmtzY2FwZTpyb3VuZGVkPSIwLjA1IgogICAgICAgaW5rc2NhcGU6cmFuZG9taXplZD0iMCIKICAgICAgIGQ9Im0gNDA1LjcxNDI5LDU4My43OTA3NyBjIC0yLjE0ODI3LDIuMTQ4MjcgLTUxLjY4OTcyLC0yNi45NTIwMSAtNTQuNjkwNDMsLTI2LjQ3Njc1IC0zLjAwMDcyLDAuNDc1MjcgLTQxLjEyNDk1LDQzLjQ2MDQ0IC00My44MzE5NCw0Mi4wODExNiAtMi43MDY5OCwtMS4zNzkyNyA5LjY1OTg5LC01Ny40ODg0OCA4LjI4MDYxLC02MC4xOTU0NiAtMS4zNzkyNywtMi43MDY5OCAtNTQuMDQxNjQsLTI1LjY4MjE0IC01My41NjYzNywtMjguNjgyODUgMC40NzUyNywtMy4wMDA3MiA1Ny42NTk4NiwtOC41Nzc4MiA1OS44MDgxNCwtMTAuNzI2MSAyLjE0ODI3LC0yLjE0ODI3IDcuNzI1MzgsLTU5LjMzMjg3IDEwLjcyNjA5LC01OS44MDgxMyAzLjAwMDcxLC0wLjQ3NTI3IDI1Ljk3NTg3LDUyLjE4NzA5IDI4LjY4Mjg1LDUzLjU2NjM3IDIuNzA2OTgsMS4zNzkyNyA1OC44MTYxOSwtMTAuOTg3NTkgNjAuMTk1NDYsLTguMjgwNjEgMS4zNzkyOCwyLjcwNjk4IC00MS42MDU4OSw0MC44MzEyMiAtNDIuMDgxMTUsNDMuODMxOTMgLTAuNDc1MjcsMy4wMDA3MiAyOC42MjUwMiw1Mi41NDIxNyAyNi40NzY3NCw1NC42OTA0NCB6IgogICAgICAgaW5rc2NhcGU6dHJhbnNmb3JtLWNlbnRlci14PSIzLjcyNTM4NzYiCiAgICAgICBpbmtzY2FwZTp0cmFuc2Zvcm0tY2VudGVyLXk9IjQuMTUwOTk2MiIKICAgICAgIHRyYW5zZm9ybT0ibWF0cml4KDAuNTQ5MzExNDksMC43NDg5MDYxNCwtMC43NDg5MDYxNCwwLjU0OTMxMTQ5LDU2OC4wNTQ5LDIxNS42MTE1NikiIC8+CiAgICA8cGF0aAogICAgICAgdHJhbnNmb3JtPSJtYXRyaXgoMC4zODExNDc2MiwtMC4wNzE3ODc1NCwwLjA3MTc4NzU0LDAuMzgxMTQ3NjIsNzkuMjY1OTY3LDQzOS43NDk3NykiCiAgICAgICBpbmtzY2FwZTp0cmFuc2Zvcm0tY2VudGVyLXk9IjAuMzUzNDQ1NiIKICAgICAgIGlua3NjYXBlOnRyYW5zZm9ybS1jZW50ZXIteD0iMi43NjMxMDExIgogICAgICAgZD0ibSA0MDUuNzE0MjksNTgzLjc5MDc3IGMgLTIuMTQ4MjcsMi4xNDgyNyAtNTEuNjg5NzIsLTI2Ljk1MjAxIC01NC42OTA0MywtMjYuNDc2NzUgLTMuMDAwNzIsMC40NzUyNyAtNDEuMTI0OTUsNDMuNDYwNDQgLTQzLjgzMTk0LDQyLjA4MTE2IC0yLjcwNjk4LC0xLjM3OTI3IDkuNjU5ODksLTU3LjQ4ODQ4IDguMjgwNjEsLTYwLjE5NTQ2IC0xLjM3OTI3LC0yLjcwNjk4IC01NC4wNDE2NCwtMjUuNjgyMTQgLTUzLjU2NjM3LC0yOC42ODI4NSAwLjQ3NTI3LC0zLjAwMDcyIDU3LjY1OTg2LC04LjU3NzgyIDU5LjgwODE0LC0xMC43MjYxIDIuMTQ4MjcsLTIuMTQ4MjcgNy43MjUzOCwtNTkuMzMyODcgMTAuNzI2MDksLTU5LjgwODEzIDMuMDAwNzEsLTAuNDc1MjcgMjUuOTc1ODcsNTIuMTg3MDkgMjguNjgyODUsNTMuNTY2MzcgMi43MDY5OCwxLjM3OTI3IDU4LjgxNjE5LC0xMC45ODc1OSA2MC4xOTU0NiwtOC4yODA2MSAxLjM3OTI4LDIuNzA2OTggLTQxLjYwNTg5LDQwLjgzMTIyIC00Mi4wODExNSw0My44MzE5MyAtMC40NzUyNywzLjAwMDcyIDI4LjYyNTAyLDUyLjU0MjE3IDI2LjQ3Njc0LDU0LjY5MDQ0IHoiCiAgICAgICBpbmtzY2FwZTpyYW5kb21pemVkPSIwIgogICAgICAgaW5rc2NhcGU6cm91bmRlZD0iMC4wNSIKICAgICAgIGlua3NjYXBlOmZsYXRzaWRlZD0iZmFsc2UiCiAgICAgICBzb2RpcG9kaTphcmcyPSIxLjQxMzcxNjciCiAgICAgICBzb2RpcG9kaTphcmcxPSIwLjc4NTM5ODE2IgogICAgICAgc29kaXBvZGk6cjI9IjMzLjk0MTEyNCIKICAgICAgIHNvZGlwb2RpOnIxPSI4NC44NTI4MTQiCiAgICAgICBzb2RpcG9kaTpjeT0iNTIzLjc5MDc3IgogICAgICAgc29kaXBvZGk6Y3g9IjM0NS43MTQyOSIKICAgICAgIHNvZGlwb2RpOnNpZGVzPSI1IgogICAgICAgaWQ9InBhdGgzNzYxIgogICAgICAgc3R5bGU9ImZpbGw6I2M3ZmZjMjtmaWxsLW9wYWNpdHk6MTtmaWxsLXJ1bGU6bm9uemVybztzdHJva2U6bm9uZSIKICAgICAgIHNvZGlwb2RpOnR5cGU9InN0YXIiIC8+CiAgICA8cGF0aAogICAgICAgc29kaXBvZGk6dHlwZT0ic3RhciIKICAgICAgIHN0eWxlPSJmaWxsOiNjMmZkZmY7ZmlsbC1vcGFjaXR5OjE7ZmlsbC1ydWxlOm5vbnplcm87c3Ryb2tlOm5vbmUiCiAgICAgICBpZD0icGF0aDM3NjMiCiAgICAgICBzb2RpcG9kaTpzaWRlcz0iNSIKICAgICAgIHNvZGlwb2RpOmN4PSIzNDUuNzE0MjkiCiAgICAgICBzb2RpcG9kaTpjeT0iNTIzLjc5MDc3IgogICAgICAgc29kaXBvZGk6cjE9Ijg0Ljg1MjgxNCIKICAgICAgIHNvZGlwb2RpOnIyPSIzMy45NDExMjQiCiAgICAgICBzb2RpcG9kaTphcmcxPSIwLjc4NTM5ODE2IgogICAgICAgc29kaXBvZGk6YXJnMj0iMS40MTM3MTY3IgogICAgICAgaW5rc2NhcGU6ZmxhdHNpZGVkPSJmYWxzZSIKICAgICAgIGlua3NjYXBlOnJvdW5kZWQ9IjAuMDUiCiAgICAgICBpbmtzY2FwZTpyYW5kb21pemVkPSIwIgogICAgICAgZD0ibSA0MDUuNzE0MjksNTgzLjc5MDc3IGMgLTIuMTQ4MjcsMi4xNDgyNyAtNTEuNjg5NzIsLTI2Ljk1MjAxIC01NC42OTA0MywtMjYuNDc2NzUgLTMuMDAwNzIsMC40NzUyNyAtNDEuMTI0OTUsNDMuNDYwNDQgLTQzLjgzMTk0LDQyLjA4MTE2IC0yLjcwNjk4LC0xLjM3OTI3IDkuNjU5ODksLTU3LjQ4ODQ4IDguMjgwNjEsLTYwLjE5NTQ2IC0xLjM3OTI3LC0yLjcwNjk4IC01NC4wNDE2NCwtMjUuNjgyMTQgLTUzLjU2NjM3LC0yOC42ODI4NSAwLjQ3NTI3LC0zLjAwMDcyIDU3LjY1OTg2LC04LjU3NzgyIDU5LjgwODE0LC0xMC43MjYxIDIuMTQ4MjcsLTIuMTQ4MjcgNy43MjUzOCwtNTkuMzMyODcgMTAuNzI2MDksLTU5LjgwODEzIDMuMDAwNzEsLTAuNDc1MjcgMjUuOTc1ODcsNTIuMTg3MDkgMjguNjgyODUsNTMuNTY2MzcgMi43MDY5OCwxLjM3OTI3IDU4LjgxNjE5LC0xMC45ODc1OSA2MC4xOTU0NiwtOC4yODA2MSAxLjM3OTI4LDIuNzA2OTggLTQxLjYwNTg5LDQwLjgzMTIyIC00Mi4wODExNSw0My44MzE5MyAtMC40NzUyNywzLjAwMDcyIDI4LjYyNTAyLDUyLjU0MjE3IDI2LjQ3Njc0LDU0LjY5MDQ0IHoiCiAgICAgICBpbmtzY2FwZTp0cmFuc2Zvcm0tY2VudGVyLXg9Ii0zLjk3MzM5MjgiCiAgICAgICBpbmtzY2FwZTp0cmFuc2Zvcm0tY2VudGVyLXk9Ii0xLjAxODgwNyIKICAgICAgIHRyYW5zZm9ybT0ibWF0cml4KDAuMzkwODQ0NzUsLTAuNDQ1NDI1MjIsMC40NDU0MjUyMiwwLjM5MDg0NDc1LDExMC41OTMxMiw1OTIuMDU3NTgpIiAvPgogICAgPHBhdGgKICAgICAgIHRyYW5zZm9ybT0ibWF0cml4KDAuNDY5NjE2OTEsLTAuMzYxNDE4MzMsMC4zNjE0MTgzMywwLjQ2OTYxNjkxLDE0Ny41NjQ1NSw3MzMuOTE4KSIKICAgICAgIGlua3NjYXBlOnRyYW5zZm9ybS1jZW50ZXIteT0iMi4wMTk1NTI0IgogICAgICAgaW5rc2NhcGU6dHJhbnNmb3JtLWNlbnRlci14PSItMy4wMDA5MzciCiAgICAgICBkPSJtIDQwNS43MTQyOSw1ODMuNzkwNzcgYyAtMi4xNDgyNywyLjE0ODI3IC01MS42ODk3MiwtMjYuOTUyMDEgLTU0LjY5MDQzLC0yNi40NzY3NSAtMy4wMDA3MiwwLjQ3NTI3IC00MS4xMjQ5NSw0My40NjA0NCAtNDMuODMxOTQsNDIuMDgxMTYgLTIuNzA2OTgsLTEuMzc5MjcgOS42NTk4OSwtNTcuNDg4NDggOC4yODA2MSwtNjAuMTk1NDYgLTEuMzc5MjcsLTIuNzA2OTggLTU0LjA0MTY0LC0yNS42ODIxNCAtNTMuNTY2MzcsLTI4LjY4Mjg1IDAuNDc1MjcsLTMuMDAwNzIgNTcuNjU5ODYsLTguNTc3ODIgNTkuODA4MTQsLTEwLjcyNjEgMi4xNDgyNywtMi4xNDgyNyA3LjcyNTM4LC01OS4zMzI4NyAxMC43MjYwOSwtNTkuODA4MTMgMy4wMDA3MSwtMC40NzUyNyAyNS45NzU4Nyw1Mi4xODcwOSAyOC42ODI4NSw1My41NjYzNyAyLjcwNjk4LDEuMzc5MjcgNTguODE2MTksLTEwLjk4NzU5IDYwLjE5NTQ2LC04LjI4MDYxIDEuMzc5MjgsMi43MDY5OCAtNDEuNjA1ODksNDAuODMxMjIgLTQyLjA4MTE1LDQzLjgzMTkzIC0wLjQ3NTI3LDMuMDAwNzIgMjguNjI1MDIsNTIuNTQyMTcgMjYuNDc2NzQsNTQuNjkwNDQgeiIKICAgICAgIGlua3NjYXBlOnJhbmRvbWl6ZWQ9IjAiCiAgICAgICBpbmtzY2FwZTpyb3VuZGVkPSIwLjA1IgogICAgICAgaW5rc2NhcGU6ZmxhdHNpZGVkPSJmYWxzZSIKICAgICAgIHNvZGlwb2RpOmFyZzI9IjEuNDEzNzE2NyIKICAgICAgIHNvZGlwb2RpOmFyZzE9IjAuNzg1Mzk4MTYiCiAgICAgICBzb2RpcG9kaTpyMj0iMzMuOTQxMTI0IgogICAgICAgc29kaXBvZGk6cjE9Ijg0Ljg1MjgxNCIKICAgICAgIHNvZGlwb2RpOmN5PSI1MjMuNzkwNzciCiAgICAgICBzb2RpcG9kaTpjeD0iMzQ1LjcxNDI5IgogICAgICAgc29kaXBvZGk6c2lkZXM9IjUiCiAgICAgICBpZD0icGF0aDM3NjUiCiAgICAgICBzdHlsZT0iZmlsbDojYzJmMGZmO2ZpbGwtb3BhY2l0eToxO2ZpbGwtcnVsZTpub256ZXJvO3N0cm9rZTpub25lIgogICAgICAgc29kaXBvZGk6dHlwZT0ic3RhciIgLz4KICAgIDxwYXRoCiAgICAgICBzb2RpcG9kaTp0eXBlPSJzdGFyIgogICAgICAgc3R5bGU9ImZpbGw6I2M3ZmZjMjtmaWxsLW9wYWNpdHk6MTtmaWxsLXJ1bGU6bm9uemVybztzdHJva2U6bm9uZSIKICAgICAgIGlkPSJwYXRoMzc2OSIKICAgICAgIHNvZGlwb2RpOnNpZGVzPSI1IgogICAgICAgc29kaXBvZGk6Y3g9IjM0NS43MTQyOSIKICAgICAgIHNvZGlwb2RpOmN5PSI1MjMuNzkwNzciCiAgICAgICBzb2RpcG9kaTpyMT0iODQuODUyODE0IgogICAgICAgc29kaXBvZGk6cjI9IjMzLjk0MTEyNCIKICAgICAgIHNvZGlwb2RpOmFyZzE9IjAuNzg1Mzk4MTYiCiAgICAgICBzb2RpcG9kaTphcmcyPSIxLjQxMzcxNjciCiAgICAgICBpbmtzY2FwZTpmbGF0c2lkZWQ9ImZhbHNlIgogICAgICAgaW5rc2NhcGU6cm91bmRlZD0iMC4wNSIKICAgICAgIGlua3NjYXBlOnJhbmRvbWl6ZWQ9IjAiCiAgICAgICBkPSJtIDQwNS43MTQyOSw1ODMuNzkwNzcgYyAtMi4xNDgyNywyLjE0ODI3IC01MS42ODk3MiwtMjYuOTUyMDEgLTU0LjY5MDQzLC0yNi40NzY3NSAtMy4wMDA3MiwwLjQ3NTI3IC00MS4xMjQ5NSw0My40NjA0NCAtNDMuODMxOTQsNDIuMDgxMTYgLTIuNzA2OTgsLTEuMzc5MjcgOS42NTk4OSwtNTcuNDg4NDggOC4yODA2MSwtNjAuMTk1NDYgLTEuMzc5MjcsLTIuNzA2OTggLTU0LjA0MTY0LC0yNS42ODIxNCAtNTMuNTY2MzcsLTI4LjY4Mjg1IDAuNDc1MjcsLTMuMDAwNzIgNTcuNjU5ODYsLTguNTc3ODIgNTkuODA4MTQsLTEwLjcyNjEgMi4xNDgyNywtMi4xNDgyNyA3LjcyNTM4LC01OS4zMzI4NyAxMC43MjYwOSwtNTkuODA4MTMgMy4wMDA3MSwtMC40NzUyNyAyNS45NzU4Nyw1Mi4xODcwOSAyOC42ODI4NSw1My41NjYzNyAyLjcwNjk4LDEuMzc5MjcgNTguODE2MTksLTEwLjk4NzU5IDYwLjE5NTQ2LC04LjI4MDYxIDEuMzc5MjgsMi43MDY5OCAtNDEuNjA1ODksNDAuODMxMjIgLTQyLjA4MTE1LDQzLjgzMTkzIC0wLjQ3NTI3LDMuMDAwNzIgMjguNjI1MDIsNTIuNTQyMTcgMjYuNDc2NzQsNTQuNjkwNDQgeiIKICAgICAgIGlua3NjYXBlOnRyYW5zZm9ybS1jZW50ZXIteD0iMC4xMTEzMjI4OSIKICAgICAgIGlua3NjYXBlOnRyYW5zZm9ybS1jZW50ZXIteT0iMy4xMjk2MTQzIgogICAgICAgdHJhbnNmb3JtPSJtYXRyaXgoMC4yNzEyNTI3NSwwLjI3NzIxNjM1LC0wLjI3NzIxNjM1LDAuMjcxMjUyNzUsMjkzLjkxNTE4LDY0NS40MDIwMykiIC8+CiAgICA8cGF0aAogICAgICAgdHJhbnNmb3JtPSJtYXRyaXgoMC4xMjgyMDY5NywwLjM2NjA0NjM1LC0wLjM2NjA0NjM1LDAuMTI4MjA2OTcsNjU4LjU1MzA1LDU1Mi4yMjcyNCkiCiAgICAgICBpbmtzY2FwZTp0cmFuc2Zvcm0tY2VudGVyLXk9Ii0xLjI2MzQ4OTMiCiAgICAgICBpbmtzY2FwZTp0cmFuc2Zvcm0tY2VudGVyLXg9IjEuODU3NDQ0NSIKICAgICAgIGQ9Im0gNDA1LjcxNDI5LDU4My43OTA3NyBjIC0yLjE0ODI3LDIuMTQ4MjcgLTUxLjY4OTcyLC0yNi45NTIwMSAtNTQuNjkwNDMsLTI2LjQ3Njc1IC0zLjAwMDcyLDAuNDc1MjcgLTQxLjEyNDk1LDQzLjQ2MDQ0IC00My44MzE5NCw0Mi4wODExNiAtMi43MDY5OCwtMS4zNzkyNyA5LjY1OTg5LC01Ny40ODg0OCA4LjI4MDYxLC02MC4xOTU0NiAtMS4zNzkyNywtMi43MDY5OCAtNTQuMDQxNjQsLTI1LjY4MjE0IC01My41NjYzNywtMjguNjgyODUgMC40NzUyNywtMy4wMDA3MiA1Ny42NTk4NiwtOC41Nzc4MiA1OS44MDgxNCwtMTAuNzI2MSAyLjE0ODI3LC0yLjE0ODI3IDcuNzI1MzgsLTU5LjMzMjg3IDEwLjcyNjA5LC01OS44MDgxMyAzLjAwMDcxLC0wLjQ3NTI3IDI1Ljk3NTg3LDUyLjE4NzA5IDI4LjY4Mjg1LDUzLjU2NjM3IDIuNzA2OTgsMS4zNzkyNyA1OC44MTYxOSwtMTAuOTg3NTkgNjAuMTk1NDYsLTguMjgwNjEgMS4zNzkyOCwyLjcwNjk4IC00MS42MDU4OSw0MC44MzEyMiAtNDIuMDgxMTUsNDMuODMxOTMgLTAuNDc1MjcsMy4wMDA3MiAyOC42MjUwMiw1Mi41NDIxNyAyNi40NzY3NCw1NC42OTA0NCB6IgogICAgICAgaW5rc2NhcGU6cmFuZG9taXplZD0iMCIKICAgICAgIGlua3NjYXBlOnJvdW5kZWQ9IjAuMDUiCiAgICAgICBpbmtzY2FwZTpmbGF0c2lkZWQ9ImZhbHNlIgogICAgICAgc29kaXBvZGk6YXJnMj0iMS40MTM3MTY3IgogICAgICAgc29kaXBvZGk6YXJnMT0iMC43ODUzOTgxNiIKICAgICAgIHNvZGlwb2RpOnIyPSIzMy45NDExMjQiCiAgICAgICBzb2RpcG9kaTpyMT0iODQuODUyODE0IgogICAgICAgc29kaXBvZGk6Y3k9IjUyMy43OTA3NyIKICAgICAgIHNvZGlwb2RpOmN4PSIzNDUuNzE0MjkiCiAgICAgICBzb2RpcG9kaTpzaWRlcz0iNSIKICAgICAgIGlkPSJwYXRoMzc3MSIKICAgICAgIHN0eWxlPSJmaWxsOiNjN2ZmYzI7ZmlsbC1vcGFjaXR5OjE7ZmlsbC1ydWxlOm5vbnplcm87c3Ryb2tlOm5vbmUiCiAgICAgICBzb2RpcG9kaTp0eXBlPSJzdGFyIiAvPgogICAgPHBhdGgKICAgICAgIHNvZGlwb2RpOnR5cGU9InN0YXIiCiAgICAgICBzdHlsZT0iZmlsbDojYzdmZmMyO2ZpbGwtb3BhY2l0eToxO2ZpbGwtcnVsZTpub256ZXJvO3N0cm9rZTpub25lIgogICAgICAgaWQ9InBhdGgzNzczIgogICAgICAgc29kaXBvZGk6c2lkZXM9IjUiCiAgICAgICBzb2RpcG9kaTpjeD0iMzQ1LjcxNDI5IgogICAgICAgc29kaXBvZGk6Y3k9IjUyMy43OTA3NyIKICAgICAgIHNvZGlwb2RpOnIxPSI4NC44NTI4MTQiCiAgICAgICBzb2RpcG9kaTpyMj0iMzMuOTQxMTI0IgogICAgICAgc29kaXBvZGk6YXJnMT0iMC43ODUzOTgxNiIKICAgICAgIHNvZGlwb2RpOmFyZzI9IjEuNDEzNzE2NyIKICAgICAgIGlua3NjYXBlOmZsYXRzaWRlZD0iZmFsc2UiCiAgICAgICBpbmtzY2FwZTpyb3VuZGVkPSIwLjA1IgogICAgICAgaW5rc2NhcGU6cmFuZG9taXplZD0iMCIKICAgICAgIGQ9Im0gNDA1LjcxNDI5LDU4My43OTA3NyBjIC0yLjE0ODI3LDIuMTQ4MjcgLTUxLjY4OTcyLC0yNi45NTIwMSAtNTQuNjkwNDMsLTI2LjQ3Njc1IC0zLjAwMDcyLDAuNDc1MjcgLTQxLjEyNDk1LDQzLjQ2MDQ0IC00My44MzE5NCw0Mi4wODExNiAtMi43MDY5OCwtMS4zNzkyNyA5LjY1OTg5LC01Ny40ODg0OCA4LjI4MDYxLC02MC4xOTU0NiAtMS4zNzkyNywtMi43MDY5OCAtNTQuMDQxNjQsLTI1LjY4MjE0IC01My41NjYzNywtMjguNjgyODUgMC40NzUyNywtMy4wMDA3MiA1Ny42NTk4NiwtOC41Nzc4MiA1OS44MDgxNCwtMTAuNzI2MSAyLjE0ODI3LC0yLjE0ODI3IDcuNzI1MzgsLTU5LjMzMjg3IDEwLjcyNjA5LC01OS44MDgxMyAzLjAwMDcxLC0wLjQ3NTI3IDI1Ljk3NTg3LDUyLjE4NzA5IDI4LjY4Mjg1LDUzLjU2NjM3IDIuNzA2OTgsMS4zNzkyNyA1OC44MTYxOSwtMTAuOTg3NTkgNjAuMTk1NDYsLTguMjgwNjEgMS4zNzkyOCwyLjcwNjk4IC00MS42MDU4OSw0MC44MzEyMiAtNDIuMDgxMTUsNDMuODMxOTMgLTAuNDc1MjcsMy4wMDA3MiAyOC42MjUwMiw1Mi41NDIxNyAyNi40NzY3NCw1NC42OTA0NCB6IgogICAgICAgaW5rc2NhcGU6dHJhbnNmb3JtLWNlbnRlci14PSIxLjg1NzQ0NDUiCiAgICAgICBpbmtzY2FwZTp0cmFuc2Zvcm0tY2VudGVyLXk9Ii0xLjI2MzQ4OTMiCiAgICAgICB0cmFuc2Zvcm09Im1hdHJpeCgwLjEyODIwNjk3LDAuMzY2MDQ2MzUsLTAuMzY2MDQ2MzUsMC4xMjgyMDY5Nyw1MjEuMTcyMzEsMzg0LjU0MTkzKSIgLz4KICAgIDxwYXRoCiAgICAgICBzb2RpcG9kaTp0eXBlPSJhcmMiCiAgICAgICBzdHlsZT0iZmlsbDojOTNmZmFjO2ZpbGwtb3BhY2l0eToxO2ZpbGwtcnVsZTpub256ZXJvO3N0cm9rZTpub25lIgogICAgICAgaWQ9InBhdGgzNzc3IgogICAgICAgc29kaXBvZGk6Y3g9IjM1MS41MzMwOCIKICAgICAgIHNvZGlwb2RpOmN5PSIxMzcuMTYzOTciCiAgICAgICBzb2RpcG9kaTpyeD0iMTI3LjI3OTIyIgogICAgICAgc29kaXBvZGk6cnk9IjEyNy4yNzkyMiIKICAgICAgIGQ9Im0gNDc4LjgxMjMsMTM3LjE2Mzk3IGMgMCw3MC4yOTQzNyAtNTYuOTg0ODUsMTI3LjI3OTIyIC0xMjcuMjc5MjIsMTI3LjI3OTIyIC03MC4yOTQzNywwIC0xMjcuMjc5MjIsLTU2Ljk4NDg1IC0xMjcuMjc5MjIsLTEyNy4yNzkyMiAwLC03MC4yOTQzNzIgNTYuOTg0ODUsLTEyNy4yNzkyMTk2IDEyNy4yNzkyMiwtMTI3LjI3OTIxOTYgNzAuMjk0MzcsMCAxMjcuMjc5MjIsNTYuOTg0ODQ3NiAxMjcuMjc5MjIsMTI3LjI3OTIxOTYgeiIKICAgICAgIHRyYW5zZm9ybT0idHJhbnNsYXRlKC02LjA2MDkxNTMsMjguMjg0MjcyKSIgLz4KICA8L2c+Cjwvc3ZnPgo=" alt="" class="hat"></div>
+    <div class="wish">
+      <h3 class="wish-hbd script">Happy Birthday, Menna</h3>
+      <h5><span class="de">Alles Liebe zum 23.</span> and to every birthday we'll share.</h5>
+      <p class="ar" style="font-size:clamp(22px,5.4vw,28px);margin:6px 0 0;color:var(--gold)">23 سنة… وكل سنة وانتي أحلى يا قطقوطتي 🎂</p>
+    </div>
+  </div>
+  <div class="seven"><div class="baloons" id="baloons"></div></div>
+  <div class="eight" id="hearts"></div>
+
+<style>
+.story{top:7vh!important}
+.story h2{font-size:clamp(34px,8vw,50px);margin:0;color:var(--gold);line-height:1.1}
+.story .ar{font-size:clamp(24px,6vw,32px);color:var(--rose);margin:2px 0 14px}
+.reel{position:relative;width:min(84vw,400px,52vh);aspect-ratio:4/5;margin:0 auto;border-radius:22px;overflow:hidden;box-shadow:0 0 0 3px rgba(245,194,107,.6),0 26px 56px rgba(0,0,0,.55);background:#120410}
+.reel img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}
+.reel .end{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;background:radial-gradient(circle,#4a1236,#1a0613);opacity:0}
+.reel .end b{display:block;font:700 clamp(40px,10vw,56px)/1.2 "Aref Ruqaa",serif;color:var(--rose);direction:rtl}
+.reel .end span{display:block;font:700 clamp(24px,6vw,32px) "Dancing Script",cursive;color:var(--gold)}
+</style>
+  <div class="story">
+    <h2 class="script">Our story, so far</h2>
+    <p class="ar">حكايتنا… ولسه في أولها</p>
+    <div class="reel" id="reel">
+      <img src="roses.jpg" alt="" style="object-fit:contain;background:#111">
+      <img src="bday.jpg" alt="" style="object-position:60% 25%">
+      <img src="lights.jpg" alt="" style="object-position:70% 50%">
+      <img src="stripes.jpg" alt="" style="object-position:50% 30%">
+      <img src="shy.jpg" alt="" style="object-position:50% 25%">
+      <img src="coat.jpg" alt="" style="object-position:30% 30%">
+      <div class="end"><div><b>والجاي أحلى</b><span>the best is yet to come ❤️</span></div></div>
+    </div>
+  </div>
+
+<style>
+.letter{top:7vh!important}
+.paper{max-width:560px;margin:0 auto;background:#fff8fa;color:#3a1028;border-radius:14px;padding:26px 24px 22px;text-align:start;box-shadow:0 24px 50px rgba(0,0,0,.45);position:relative}
+.paper::before{content:"";position:absolute;inset:8px;border:1.5px dashed #f2b6c8;border-radius:10px;pointer-events:none}
+.paper h3{font:700 clamp(32px,7vw,40px)/1.1 "Dancing Script",cursive;margin:0 0 10px;color:#c2185b}
+.paper p{margin:0 0 10px;font-size:clamp(15px,3.8vw,17px);line-height:1.7}
+.paper i{color:#c2185b}
+.paper .sign{text-align:end;font:700 24px "Dancing Script",cursive;color:#c2185b;margin:6px 0 0}
+</style>
+  <div class="letter">
+    <div class="paper">
+      <h3>My Menna,</h3>
+      <p class="l">A year and a bit together, and every single day still proves the same thing: you are the best thing that ever happened to me.</p>
+      <p class="l">You're the laugh that fixes my worst days, the voice that calms me down, the place that feels like home.</p>
+      <p class="l"><i>Ohne dich geht es nicht.</i> I honestly can't picture one day without you, and I never want to.</p>
+      <p class="l">So stay exactly who you are. <i>Bleib, wie du bist, mein Schatz.</i> Happy 23rd.</p>
+      <p class="l ar" style="font-size:clamp(20px,5vw,24px);color:#c2185b;text-align:right">بحبك يا قطقوطتي، وهفضل أحبك على طول</p>
+      <p class="sign l">Ich liebe dich, always ❤️<br><span style="font:700 30px 'Aref Ruqaa',serif">— يوسي</span></p>
+    </div>
+  </div>
+
+<style>
+.nine{top:26vh!important}
+.nine .q{font:700 clamp(36px,9vw,54px)/1.15 "Dancing Script",cursive;color:var(--gold);margin:0 0 18px}
+.btns{position:relative;height:70px;display:flex;justify-content:center;gap:16px}
+.btns button{font:700 18px "Nunito";border:0;border-radius:999px;padding:10px 30px;min-height:48px;cursor:pointer}
+.yes{background:var(--rose);color:#fff}
+.no{background:#fff;color:var(--bg);transition:transform .25s}
+.answer{min-height:40px;color:var(--soft);font-size:19px;margin-top:10px}
+#replay{display:inline-block;margin-top:14px;font:16px "Nunito";color:var(--soft);background:none;border:1px solid rgba(233,185,203,.4);border-radius:999px;padding:8px 18px;min-height:44px;cursor:pointer}
+.credit{position:fixed;bottom:8px;inset-inline:0;text-align:center;font-size:12px;color:rgba(233,185,203,.45)}
+.credit a{color:inherit}
+</style>
+  <div class="nine">
+    <p class="q">One last question… do you love me?</p>
+    <div class="btns"><button class="yes" id="yes">Ja, natürlich 😍</button><button class="no" id="no">Nein</button></div>
+    <div class="answer" id="answer"></div>
+    <button id="replay">Watch it again ↺</button>
+  </div>
+</div>
+<style>
+.panel{position:fixed;inset:0;z-index:25;display:none;place-items:center;padding:20px;background:rgba(20,5,15,.55);backdrop-filter:blur(4px)}
+.panel.show{display:grid}
+.card{width:min(520px,100%);background:#fff8fa;color:#3a1028;border-radius:16px;padding:24px 20px 20px;box-shadow:0 24px 50px rgba(0,0,0,.5);text-align:start;max-height:90vh;overflow:auto}
+.card h3{font:700 clamp(30px,7vw,38px)/1.1 "Dancing Script",cursive;color:#c2185b;margin:0 0 4px}
+.card .hint{margin:0 0 12px;color:#8a5a70;font-size:15px}
+.card textarea{width:100%;min-height:150px;font:16px/1.6 "Nunito",system-ui;border:1.5px solid #f2b6c8;border-radius:12px;padding:12px;resize:vertical;color:#3a1028;background:#fff}
+.card textarea:focus{outline:2px solid #ff5d8f;border-color:transparent}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:center}
+.send{font:700 17px "Nunito";background:#ff5d8f;color:#fff;border:0;border-radius:999px;padding:10px 26px;min-height:48px;cursor:pointer}
+.send:disabled{opacity:.5;cursor:default}
+.wa{display:none;font:700 16px "Nunito";color:#fff;background:#1fa855;border-radius:999px;padding:12px 22px;text-decoration:none;min-height:48px}
+.wa.show{display:inline-block}
+.close{font:15px "Nunito";background:none;border:0;color:#8a5a70;cursor:pointer;min-height:44px;padding:0 8px}
+.status{margin:10px 0 0;font-size:15px;color:#8a5a70;min-height:22px}
+.msg{border-top:1px dashed #f2b6c8;padding:12px 0}
+.msg p{margin:0;white-space:pre-wrap}
+.msg small{color:#8a5a70}
+</style>
+<div class="panel" id="reply">
+  <div class="card">
+    <h3>Your turn, Menna ✍️</h3>
+    <p class="hint">Write Yossi anything… English, German or Arabic. It comes straight to him 💌</p>
+    <textarea id="msgText" dir="auto" maxlength="3000" placeholder="Dear you…"></textarea>
+    <div class="row">
+      <button class="send" id="sendMsg">Send it ❤️</button>
+      <a class="wa" id="waLink" href="https://wa.me/" target="_blank" rel="noopener">Send on WhatsApp</a>
+      <button class="close" id="closeReply">Close</button>
+    </div>
+    <p class="status" id="msgStatus"></p>
+  </div>
+</div>
+<div class="panel" id="inbox">
+  <div class="card">
+    <h3>Messages from Menna</h3>
+    <div id="inboxList"><p class="hint">Loading…</p></div>
+    <div class="row"><button class="close" id="closeInbox">Close</button></div>
+  </div>
+</div>
+<div class="credit">Animation based on <a href="https://github.com/faahim/happy-birthday">faahim/happy-birthday</a> (MIT)</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/1.20.3/TweenMax.min.js"></script>
+<script>
+{
+  const st = document.getElementById("stars");
+  st.innerHTML = Array.from({length: 60}, () =>
+    `<i style="top:${Math.random()*100}%;left:${Math.random()*100}%;animation-delay:${(Math.random()*3).toFixed(2)}s"></i>`).join("");
+
+  const B = ["data:image/svg+xml;base64,PHN2ZyBpZD0iNjgzZDM2OTAtZTFhYi00NWRiLTk3YjgtOTQ4NGExNjQ5MjYyIiBkYXRhLW5hbWU9IkxheWVyIDEiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIHdpZHRoPSI4MzkuMiIgaGVpZ2h0PSI3MjcuMDgiIHZpZXdCb3g9IjAgMCA4MzkuMiA3MjcuMDgiPjx0aXRsZT5oYXBweSBiaXJ0aGRheTwvdGl0bGU+PHBhdGggZD0iTTQ4OC4zMSw0NjhjLTMuOTQsMTIuNzksMiwyNy45MSwxMy41MywzNC42NCw0Ljg0LDIuODIsMTAuNDEsNC4yNCwxNS4xLDcuMywxMC4xOSw2LjY0LDE0LjIxLDE5LjM1LDE3LjUyLDMxLjA1LDMuOCwxMy40NSw3LjYxLDI3LjY3LDQuMTMsNDEuMi0yLjIyLDguNjMtNy4yNywxNi4yNi0xMC4xNCwyNC43YTUxLjU0LDUxLjU0LDAsMCwwLTIuNDUsMjJjLjQyLDMuOTQsMS40LDgsNC4xLDEwLjk0LDMuOSw0LjIsMTAuMTgsNC44MywxNS44Miw1Ljg0YTc2Ljc4LDc2Ljc4LDAsMCwxLDU1LjIsNDIuNzQiIHRyYW5zZm9ybT0idHJhbnNsYXRlKC0xODAuNCAtODYuNDYpIiBmaWxsPSJub25lIiBzdHJva2U9IiNlOGM3ZDMiIHN0cm9rZS1taXRlcmxpbWl0PSIxMCIgc3Ryb2tlLXdpZHRoPSIyIi8+PHBvbHlnb24gcG9pbnRzPSIzMjQuNzYgMzkwLjE0IDI5OC4yOCAzOTAuMTQgMzAyLjkyIDM3NC4yNiAzMTguOCAzNzQuMjYgMzI0Ljc2IDM5MC4xNCIgZmlsbD0iI2ZmNGQ3ZCIvPjxwYXRoIGQ9Ik02MDEuMTIsMzA5LjE2YzAsNjAuNjgtNDkuMTksMTQ5LjU3LTEwOS44NiwxNDkuNTdzLTEwOS44Ni04OC45LTEwOS44Ni0xNDkuNTdhMTA5Ljg2LDEwOS44NiwwLDAsMSwyMTkuNzMsMFoiIHRyYW5zZm9ybT0idHJhbnNsYXRlKC0xODAuNCAtODYuNDYpIiBmaWxsPSIjZmY0ZDdkIi8+PHBvbHlnb24gcG9pbnRzPSIzMTguOCAzNzQuOTIgMzAyLjkyIDM3NC45MiAyOTMuNjUgMzY5LjYzIDMyOC4wNyAzNjkuNjMgMzE4LjggMzc0LjkyIiBmaWxsPSIjZThjN2QzIi8+PHBhdGggZD0iTTQ1MS41NSwyMjMuNzhzLTQ2LjMzLDI1LjE1LTUyLjk1LDc1LjQ1IiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgtMTgwLjQgLTg2LjQ2KSIgZmlsbD0iI2ZmZiIgb3BhY2l0eT0iMC4xIi8+PC9zdmc+", "data:image/svg+xml;base64,PHN2ZyBpZD0iNjgzZDM2OTAtZTFhYi00NWRiLTk3YjgtOTQ4NGExNjQ5MjYyIiBkYXRhLW5hbWU9IkxheWVyIDEiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIHdpZHRoPSI4MzkuMiIgaGVpZ2h0PSI3MjcuMDgiIHZpZXdCb3g9IjAgMCA4MzkuMiA3MjcuMDgiPjx0aXRsZT5oYXBweSBiaXJ0aGRheTwvdGl0bGU+PHBhdGggZD0iTTYzNy40NSwzNzIuNGMtOS43MiwxMy41NS0xOS44MSwyOC4xMi0yMC42NCw0NC43OC0xLjI3LDI1LjU5LDE5LjIsNDYuNTIsMjguMzQsNzAuNDZhODMuNzQsODMuNzQsMCwwLDEtMi44MSw2NS41Yy00LjQ2LDkuMjItMTAuODIsMTguMzgtMTAsMjguNTkuNDcsNi4yMywzLjU5LDExLjksNi4xLDE3LjYzYTk5LjQsOTkuNCwwLDAsMS01Ljc3LDg5Ljc1IiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgtMTgwLjQgLTg2LjQ2KSIgZmlsbD0ibm9uZSIgc3Ryb2tlLW1pdGVybGltaXQ9IjEwIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZT0idXJsKCMxYTZmMzk5Mi01ODI1LTQxODctODViOS1mYjU1Y2E4MDNiODMpIi8+PHBhdGggZD0iTTYzOC42NSwzNzIuNEM2MjguOTQsMzg2LDYxOC44NSw0MDAuNTMsNjE4LDQxNy4xOGMtMS4yNywyNS41OSwxOS4yLDQ2LjUyLDI4LjM0LDcwLjQ2YTgzLjc0LDgzLjc0LDAsMCwxLTIuODEsNjUuNWMtNC40Niw5LjIyLTEwLjgyLDE4LjM4LTEwLDI4LjU5LjQ3LDYuMjMsMy41OSwxMS45LDYuMSwxNy42M2E5OS40LDk5LjQsMCwwLDEtNS43Nyw4OS43NSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoLTE4MC40IC04Ni40NikiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2U4YzdkMyIgc3Ryb2tlLW1pdGVybGltaXQ9IjEwIiBzdHJva2Utd2lkdGg9IjIiLz48cG9seWdvbiBwb2ludHM9IjQ2OC40MyAyOTMuNTYgNDQxLjk1IDI5My41NiA0NDYuNTkgMjc3LjY4IDQ2Mi40NyAyNzcuNjggNDY4LjQzIDI5My41NiIgZmlsbD0iI2Y1YzI2YiIvPjxwYXRoIGQ9Ik03NDQuNzksMjEyLjU4YzAsNjAuNjgtNDkuMTksMTQ5LjU3LTEwOS44NiwxNDkuNTdzLTEwOS44Ni04OC45LTEwOS44Ni0xNDkuNTdhMTA5Ljg2LDEwOS44NiwwLDAsMSwyMTkuNzMsMFoiIHRyYW5zZm9ybT0idHJhbnNsYXRlKC0xODAuNCAtODYuNDYpIiBmaWxsPSIjZmZkMjdhIi8+PHBvbHlnb24gcG9pbnRzPSI0NjIuNDcgMjc4LjM0IDQ0Ni41OSAyNzguMzQgNDM3LjMyIDI3My4wNCA0NzEuNzQgMjczLjA0IDQ2Mi40NyAyNzguMzQiIGZpbGw9IiNlOGM3ZDMiLz48cGF0aCBkPSJNNTk1LjIyLDEyNy4ycy00Ni4zMywyNS4xNS01Mi45NSw3NS40NSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoLTE4MC40IC04Ni40NikiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuMSIvPjwvc3ZnPg==", "data:image/svg+xml;base64,PHN2ZyBpZD0iNjgzZDM2OTAtZTFhYi00NWRiLTk3YjgtOTQ4NGExNjQ5MjYyIiBkYXRhLW5hbWU9IkxheWVyIDEiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIHdpZHRoPSI4MzkuMiIgaGVpZ2h0PSI3MjcuMDgiIHZpZXdCb3g9IjAgMCA4MzkuMiA3MjcuMDgiPjx0aXRsZT5oYXBweSBiaXJ0aGRheTwvdGl0bGU+PHBhdGggZD0iTTc3NSw0OTQuMjhsNC43LDM4LjMxYy42Miw1LjA5LDEuMTUsMTAuNjQtMS41OCwxNS0yLjU5LDQuMTEtNy40NSw2LjA3LTExLjIzLDkuMTEtMTIuNDEsMTAtMTEuMjgsMjkuMTEtNyw0NC40NXMxMC40NCwzMS44Miw0LjQ5LDQ2LjU4Yy0yLjQ2LDYuMDktNi44LDExLjIyLTEwLDE2Ljk0YTUxLjg3LDUxLjg3LDAsMCwwLTYuMiwzMi4xOCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoLTE4MC40IC04Ni40NikiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2U4YzdkMyIgc3Ryb2tlLW1pdGVybGltaXQ9IjEwIiBzdHJva2Utd2lkdGg9IjIiLz48cG9seWdvbiBwb2ludHM9IjYxMC44OSA0MTYuNzEgNTg0LjQxIDQxNi43MSA1ODkuMDUgNDAwLjgyIDYwNC45MyA0MDAuODIgNjEwLjg5IDQxNi43MSIgZmlsbD0iI2M5MTg0YSIvPjxwYXRoIGQ9Ik04ODcuMjUsMzM1LjcyYzAsNjAuNjgtNDkuMTksMTQ5LjU3LTEwOS44NiwxNDkuNTdTNjY3LjUyLDM5Ni40LDY2Ny41MiwzMzUuNzJhMTA5Ljg2LDEwOS44NiwwLDEsMSwyMTkuNzMsMFoiIHRyYW5zZm9ybT0idHJhbnNsYXRlKC0xODAuNCAtODYuNDYpIiBmaWxsPSIjYzkxODRhIi8+PHBvbHlnb24gcG9pbnRzPSI2MDQuOTMgNDAxLjQ4IDU4OS4wNSA0MDEuNDggNTc5Ljc4IDM5Ni4xOSA2MTQuMiAzOTYuMTkgNjA0LjkzIDQwMS40OCIgZmlsbD0iI2U4YzdkMyIvPjxwYXRoIGQ9Ik03MzcuNjgsMjUwLjM0cy00Ni4zMywyNS4xNS01Mi45NSw3NS40NSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoLTE4MC40IC04Ni40NikiIGZpbGw9IiNmZmYiIG9wYWNpdHk9IjAuMSIvPjwvc3ZnPg=="];
+  document.getElementById("baloons").innerHTML = Array.from({length: 26}, (_, i) =>
+    `<img src="${B[i % 3]}" alt="" style="left:${(i * 37) % 92}%">`).join("");
+
+  const pos = [[7,5],[23,35],[33,20],[43,57],[68,7],[42,77],[68,83],[86,37],[90,87],[15,62],[55,30]];
+  const cols = ["#ff5d8f","#f5c26b","#ff8fb1","#c9184a","#ffd1dc"];
+  document.getElementById("hearts").innerHTML = pos.map(([t,l],i) =>
+    `<svg viewBox="0 0 32 29" style="top:${t}vh;left:${l}vw;fill:${cols[i%5]}"><path d="M16 29 2.4 15.6A8 8 0 0 1 16 4.4 8 8 0 0 1 29.6 15.6Z"/></svg>`).join("");
+
+  const words = el => { el.innerHTML = el.textContent.trim().split(/\s+/).map(w => `<span>${w}</span>`).join(" "); };
+  const chars = el => { el.innerHTML = [...el.textContent.trim()].map(c => `<span>${c === " " ? "&nbsp;" : c}</span>`).join(""); };
+  words(document.querySelector(".hbd-chatbox"));
+  { const h = document.querySelector(".wish-hbd");
+    h.innerHTML = h.textContent.trim().split(" ").map(w => `<b class="wd">${[...w].map(c => `<i>${c}</i>`).join("")}</b>`).join(" "); }
+
+  // music: uses song.mp3 if one is uploaded, otherwise plays "Happy Birthday" as a music box
+  const song = document.getElementById("song"), mBtn = document.getElementById("music");
+  let useFile = false, ctx = null, boxOn = false, loopT = null, master = null;
+  song.addEventListener("canplay", () => { useFile = true; }, {once: true});
+  const F = {G4:392, A4:440, B4:493.88, C5:523.25, D5:587.33, E5:659.25, F5:698.46, G5:783.99, C3:130.81, G3:196, F3:174.61, D3:146.83};
+  const MEL = [["G4",.75],["G4",.25],["A4",1],["G4",1],["C5",1],["B4",2],
+               ["G4",.75],["G4",.25],["A4",1],["G4",1],["D5",1],["C5",2],
+               ["G4",.75],["G4",.25],["G5",1],["E5",1],["C5",1],["B4",1],["A4",2],
+               ["F5",.75],["F5",.25],["E5",1],["C5",1],["D5",1],["C5",3]];
+  const BASS = [[1,"C3"],[4,"G3"],[7,"G3"],[10,"C3"],[13,"C3"],[16,"F3"],[19,"C3"],[22,"G3"],[25,"C3"]];
+  const BEAT = 0.42;
+  const pluck = (f, t, len, vol) => {
+    [[1, "sine", vol], [2, "triangle", vol * 0.25]].forEach(([m, type, v]) => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = type; o.frequency.value = f * m;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(v, t + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+      o.connect(g).connect(master); o.start(t); o.stop(t + len + 0.05);
+    });
+  };
+  const playBox = () => {
+    if (!boxOn) return;
+    const t0 = ctx.currentTime + 0.1; let t = 0;
+    MEL.forEach(([n, d]) => { pluck(F[n], t0 + t * BEAT, Math.max(d * BEAT * 1.6, 0.6), 0.22); t += d; });
+    BASS.forEach(([b, n]) => pluck(F[n], t0 + (b - 1) * BEAT, 1.4, 0.12));
+    loopT = setTimeout(playBox, (t + 2) * BEAT * 1000);
+  };
+  const startMusic = () => {
+    mBtn.style.display = "block";
+    if (useFile || song.error === null) {
+      song.play().then(() => { useFile = true; mBtn.classList.add("on"); }).catch(() => { if (!useFile) startBox(); });
+      return;
+    }
+    startBox();
+  };
+  const startBox = () => {
+    try {
+      ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+      if (!master) { master = ctx.createGain(); master.gain.value = 0.8; master.connect(ctx.destination); }
+      ctx.resume(); boxOn = true; playBox(); mBtn.classList.add("on"); mBtn.style.display = "block";
+    } catch (e) {}
+  };
+  const stopMusic = () => {
+    if (useFile) song.pause();
+    boxOn = false; clearTimeout(loopT);
+    if (master) { master.gain.setValueAtTime(0, ctx.currentTime); master = null; }
+    mBtn.classList.remove("on");
+  };
+  const playSong = startMusic;
+  // push notifications to Yossi's phone (ntfy app, topic below); silently skipped where the network is blocked
+  const TOPIC = "yossi-menna-6e59d99c6b";
+  const notify = (title, msg, tags) => {
+    try {
+      return fetch("https://ntfy.sh/" + TOPIC + "?title=" + encodeURIComponent(title) + "&tags=" + encodeURIComponent(tags || "heart"),
+        {method: "POST", body: msg}).then(r => r.ok).catch(() => false);
+    } catch (e) { return Promise.resolve(false); }
+  };
+  mBtn.addEventListener("click", () => { mBtn.classList.contains("on") ? stopMusic() : startMusic(); });
+
+  const inT = {opacity: 0, y: -20, rotationX: 5, skewX: "15deg"};
+  const outT = {opacity: 0, y: 20, rotationY: 5, skewX: "-15deg"};
+  // one photo at a time: flies in, stays, slides away (the last one stays for the scene exit)
+  const photos = sel => {
+    const els = [...document.querySelectorAll(sel)], sub = new TimelineMax();
+    els.forEach((el, i) => {
+      sub.from(el, 0.9, {opacity: 0, y: 220, rotation: i % 2 ? 18 : -18, scale: 0.7, ease: Back.easeOut.config(1.4)});
+      if (i < els.length - 1) sub.to(el, 0.7, {opacity: 0, x: i % 2 ? 320 : -320, rotation: i % 2 ? 20 : -20, ease: Power2.easeIn}, "+=3.6");
+      else sub.to({}, 3.6, {});
+    });
+    return sub;
+  };
+  // slideshow: each photo fades in with a slow zoom, then the closing card
+  const reel = () => {
+    const imgs = [...document.querySelectorAll("#reel img")], sub = new TimelineMax();
+    imgs.forEach((im, i) => {
+      sub.fromTo(im, 1.1, {opacity: 0, scale: 1.18}, {opacity: 1, scale: 1.04, ease: Power1.easeOut}, i ? "-=0.6" : 0)
+         .to(im, 2.4, {scale: 1, ease: Linear.easeNone});
+      if (i) sub.set(imgs[i - 1], {opacity: 0});
+    });
+    sub.to("#reel .end", 1, {opacity: 1}, "-=0.4").from("#reel .end div", 0.9, {scale: 0.7, ease: Back.easeOut.config(1.6)}, "-=0.6");
+    return sub;
+  };
+  const tl = new TimelineMax({paused: true});
+
+  tl.to(".container", 0.1, {visibility: "visible"})
+    .from(".one", 0.7, {opacity: 0, y: 10})
+    .from(".two", 0.4, {opacity: 0, y: 10})
+    .to(".one", 0.7, {opacity: 0, y: 10}, "+=2.8")
+    .to(".two", 0.7, {opacity: 0, y: 10}, "-=1")
+    .from(".three", 0.7, {opacity: 0, y: 10})
+    .to(".three", 0.7, {opacity: 0, y: 10}, "+=3.4")
+    .from(".four", 0.7, {scale: 0.2, opacity: 0})
+    .from(".fake-btn", 0.3, {scale: 0.2, opacity: 0})
+    .staggerTo(".hbd-chatbox span", 0.3, {visibility: "visible"}, 0.22)
+    .to(".fake-btn", 0.15, {backgroundColor: "#ff5d8f"})
+    .to(".four", 0.5, {scale: 0.2, opacity: 0, y: -150}, "+=0.7")
+    .from(".idea-1", 0.7, inT).to(".idea-1", 0.7, outT, "+=1.5")
+    .from(".idea-2", 0.7, inT).to(".idea-2", 0.7, outT, "+=1.5")
+    .from(".idea-3", 0.7, inT)
+    .to(".idea-3 strong", 0.5, {scale: 1.2, x: 10, backgroundColor: "#ff5d8f", color: "#fff"})
+    .to(".idea-3", 0.7, outT, "+=1.5")
+    .from(".idea-4", 0.7, inT).to(".idea-4", 0.7, outT, "+=1.5")
+    .from(".idea-5", 0.7, {rotationX: 15, rotationZ: -10, skewY: "-5deg", y: 50, z: 10, opacity: 0}, "+=0.5")
+    .to(".idea-5 .smiley", 0.6, {scale: 1.6, color: "#ff5d8f", repeat: 3, yoyo: true}, "+=0.3")
+    .to(".idea-5", 0.7, {scale: 0.2, opacity: 0}, "+=1")
+    .staggerFrom(".idea-6 span", 0.9, {scale: 3, opacity: 0, rotation: 15, ease: Expo.easeOut}, 0.25)
+    .to(".idea-6 span", 0.5, {scale: 1.1, repeat: 3, yoyo: true})
+    .staggerTo(".idea-6 span", 0.8, {scale: 3, opacity: 0, rotation: -15, ease: Expo.easeOut}, 0.15, "+=0.4")
+    .from(".idea-7", 0.9, {scale: 0.3, opacity: 0, ease: Back.easeOut.config(1.8)})
+    .to(".idea-7", 0.5, {scale: 1.12, repeat: 3, yoyo: true})
+    .to(".idea-7", 0.7, {opacity: 0, scale: 2.5}, "+=0.3")
+    .from(".sorry h2", 0.9, {opacity: 0, scale: 0.6, ease: Back.easeOut.config(1.6)})
+    .from(".sorry .t", 0.5, {opacity: 0})
+    .staggerFrom(".sorry p.s", 0.8, {opacity: 0, y: 14}, 2.6, "+=0.6")
+    .to(".sorry", 0.8, {opacity: 0, y: -30}, "+=3.5")
+    .staggerFrom(".masri .ln", 0.9, {opacity: 0, y: 30, scale: 0.9, ease: Back.easeOut.config(1.4)}, 2.2)
+    .to(".masri", 0.8, {opacity: 0, y: -30}, "+=3")
+    .from(".m1 h2", 0.7, inT)
+    .from(".m1 .sub", 0.5, {opacity: 0})
+    .add(photos(".m1 .pol"))
+    .to(".m1", 0.8, {opacity: 0, y: -40}, "+=1.5")
+    .from(".mem2 h2", 0.7, inT)
+    .from(".mem2 .sub", 0.5, {opacity: 0})
+    .add(photos(".mem2 .pol"))
+    .to(".mem2", 0.8, {opacity: 0, y: -40}, "+=1.5")
+    .staggerFromTo(".baloons img", 2.6, {opacity: 0.95, y: 1400}, {opacity: 1, y: -1100}, 0.15)
+    .from(".dp", 0.6, {scale: 3.5, opacity: 0, x: 25, y: -25, rotationZ: -45}, "-=2.5")
+    .from(".hat", 0.5, {x: -100, y: 350, rotation: -180, opacity: 0})
+    .staggerFrom(".wish-hbd i", 0.7, {opacity: 0, y: -50, rotation: 150, skewX: "30deg", ease: Elastic.easeOut.config(1, 0.5)}, 0.06)
+    .staggerFromTo(".wish-hbd i", 0.7, {scale: 1.4, rotationY: 150}, {scale: 1, rotationY: 0, color: "#ff5d8f", ease: Expo.easeOut}, 0.06, "party")
+    .from(".wish h5", 0.5, {opacity: 0, y: 10, skewX: "-15deg"}, "party")
+    .from(".wish p.ar", 0.6, {opacity: 0, y: 10}, "party+=0.4")
+    .staggerTo(".eight svg", 1.5, {visibility: "visible", opacity: 0, scale: 40, repeat: 3, repeatDelay: 1.4}, 0.3)
+    .to(".six", 0.5, {opacity: 0, y: 30, zIndex: "-1"})
+    .from(".story h2", 0.7, inT)
+    .from(".story .ar", 0.5, {opacity: 0})
+    .from(".reel", 0.8, {opacity: 0, scale: 0.8, ease: Back.easeOut.config(1.4)}, "-=0.2")
+    .add(reel())
+    .to(".story", 0.8, {opacity: 0, y: -40}, "+=2.5")
+    .from(".paper", 0.8, {opacity: 0, y: 60, rotationX: 40, ease: Back.easeOut.config(1.2)})
+    .staggerFrom(".paper .l", 0.8, {opacity: 0, y: 12}, 2.6)
+    .to(".letter", 0.7, {opacity: 0, y: -30}, "+=4.5")
+    .staggerFrom(".nine > *", 0.8, inT, 0.5);
+
+  const cover = document.getElementById("cover");
+  let opened = false;
+  const start = () => { cover.classList.add("gone"); playSong(); tl.play(0); if (!opened) { opened = true; notify("Menna opened your gift", "She just opened the birthday page 🎁", "gift"); } };
+  document.getElementById("goBtn").addEventListener("click", start);
+  document.getElementById("giftBtn").addEventListener("click", start);
+
+  const no = document.getElementById("no"), ans = document.getElementById("answer");
+  const lines = ["Are you sure? 🤨", "Bist du sicher? 😅", "This button is broken anyway", "Only “Ja” works here 😌"];
+  let k = 0;
+  const run = e => {
+    if (e) e.preventDefault();
+    const x = (Math.random() * 2 - 1) * Math.min(140, innerWidth / 3);
+    const y = (Math.random() * 2 - 1) * 90;
+    no.style.transform = `translate(${x}px,${y}px)`;
+    ans.textContent = lines[k++ % lines.length];
+  };
+  no.addEventListener("mouseenter", run);
+  no.addEventListener("touchstart", run, {passive: false});
+  no.addEventListener("click", run);
+  document.getElementById("yes").addEventListener("click", () => {
+    ans.textContent = "I knew it 🥹❤️ وأنا بحبك أكتر يا قطقوطتي — يوسي";
+    notify("Menna said YES", "بتحبك يا يوسي ❤️ Menna answered: Ja, natürlich 😍" + (k ? " (after trying to press Nein " + k + " times 😂)" : ""), "heart,tada");
+    TweenMax.set(".eight svg", {visibility: "visible", opacity: 1, scale: 1});
+    TweenMax.staggerTo(".eight svg", 1.5, {opacity: 0, scale: 40}, 0.12);
+    setTimeout(() => { reply.classList.add("show"); }, 2600);
+  });
+
+  // her reply: saved to the page's database (when she is signed in with access), WhatsApp as the always-works route
+  const reply = document.getElementById("reply"), txt = document.getElementById("msgText");
+  const sendB = document.getElementById("sendMsg"), wa = document.getElementById("waLink"), stat = document.getElementById("msgStatus");
+  let dbP = null, userP = null;
+  try { dbP = window.claude && claude.use ? claude.use("db") : null; userP = window.claude && claude.use ? claude.use("user") : null; } catch (e) {}
+  const waUpdate = () => { wa.href = "https://wa.me/?text=" + encodeURIComponent(txt.value.trim() || "❤️"); };
+  txt.addEventListener("input", waUpdate);
+  try { const d = localStorage.getItem("mennaDraft"); if (d) txt.value = d; } catch (e) {}
+  txt.addEventListener("input", () => { try { localStorage.setItem("mennaDraft", txt.value); } catch (e) {} });
+  const withTimeout = (p, ms) => Promise.race([p, new Promise((_, r) => setTimeout(() => r(new Error("timeout")), ms))]);
+  sendB.addEventListener("click", async () => {
+    const text = txt.value.trim();
+    if (!text) { stat.textContent = "Write something first 🙂"; txt.focus(); return; }
+    sendB.disabled = true; stat.textContent = "Sending…"; waUpdate();
+    const pushed = await withTimeout(notify("Message from Menna", text, "love_letter"), 8000).catch(() => false);
+    try {
+      const db = dbP ? await withTimeout(dbP, 10000) : null;
+      const user = userP ? await withTimeout(userP, 10000) : null;
+      if (!db || !user) { if (pushed) { stat.textContent = "Sent! It reached Yossi 🥹❤️"; wa.classList.add("show"); wa.textContent = "Also send on WhatsApp"; return; } throw new Error("no db"); }
+      const id = await user.id();
+      await withTimeout(db.doc("messages/" + id).set({text, at: new Date().toString()}), 10000);
+      stat.textContent = "Sent! It reached me 🥹❤️";
+      wa.classList.add("show"); wa.textContent = "Also send on WhatsApp";
+    } catch (e) {
+      if (pushed) { stat.textContent = "Sent! It reached Yossi 🥹❤️"; wa.classList.add("show"); wa.textContent = "Also send on WhatsApp"; return; }
+      stat.textContent = "Couldn't send it from here, tap WhatsApp and it goes straight to me 💚";
+      wa.classList.add("show"); wa.textContent = "Send on WhatsApp";
+      sendB.disabled = false;
+    }
+  });
+  document.getElementById("closeReply").addEventListener("click", () => reply.classList.remove("show"));
+
+  // owner's inbox: open the link with #inbox at the end
+  const inbox = document.getElementById("inbox"), list = document.getElementById("inboxList");
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const openInbox = async () => {
+    inbox.classList.add("show"); cover.classList.add("gone");
+    try {
+      const db = dbP ? await withTimeout(dbP, 15000) : null;
+      if (!db) throw new Error("no db");
+      const snap = await withTimeout(db.collection("messages").get(), 10000);
+      list.innerHTML = snap.docs.length
+        ? snap.docs.map(d => { const m = d.data(); return `<div class="msg"><p dir="auto">${esc(m.text || "")}</p><small>${esc(m.at || "")}</small></div>`; }).join("")
+        : `<p class="hint">No messages yet.</p>`;
+    } catch (e) { list.innerHTML = `<p class="hint">Couldn't load messages here.</p>`; }
+  };
+  document.getElementById("closeInbox").addEventListener("click", () => inbox.classList.remove("show"));
+  if (location.hash === "#inbox") openInbox();
+  addEventListener("hashchange", () => { if (location.hash === "#inbox") openInbox(); });
+
+  document.getElementById("replay").addEventListener("click", () => {
+    no.style.transform = ""; ans.textContent = ""; tl.restart();
+    if (!mBtn.classList.contains("on")) startMusic();
+  });
+}
+</script>
+</body>
+</html>
